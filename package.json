@@ -41,20 +41,20 @@
     "@logux/oxc-configs": "^1.2.0",
     "@nanostores/persistent": "^1.3.5",
     "@size-limit/preset-small-lib": "^14.3.0",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.12",
     "better-node-test": "^0.8.4",
-    "check-dts": "^2.0.1",
+    "check-dts": "^2.0.2",
     "conditional-type-checks": "^1.0.6",
     "eslint-plugin-prefer-let": "^4.2.2",
     "nanodelay": "^2.0.2",
     "nanospy": "^2.0.2",
     "nanostores": "^1.5.5",
-    "oxlint": "^1.94.0",
-    "oxlint-tsgolint": "^7.0.2007",
+    "oxlint": "^1.99.0",
+    "oxlint-tsgolint": "^7.1.2000",
     "size-limit": "^14.3.0",
-    "tsx": "^4.23.15",
-    "typescript": "^7.0.2",
-    "vite": "^8.3.8"
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
   },
   "peerDependencies": {
     "nanostores": "^0.9.0 || ^0.10.0 || ^0.11.0 || ^1.0.0"
@@ -63,12 +63,12 @@
     {
       "name": "Minimum",
       "import": "{ localeFrom, createI18n }",
-      "limit": "689 B"
+      "limit": "683 B"
     },
     {
       "name": "Maximum",
       "import": "{ localeFrom, browser, createI18n, params, count, formatter, createProcessor }",
-      "limit": "1131 B"
+      "limit": "1121 B"
     }
   ],
   "engines": {
