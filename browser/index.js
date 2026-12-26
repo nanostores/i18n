@@ -6,14 +6,18 @@ export function browser(opts) {
   let store = atom(fallback)
 
   onStart(store, () => {
-    if (typeof navigator !== 'undefined') {
-      let languages = navigator.languages
-      if (!navigator.languages) languages = [navigator.language]
+    if (typeof window !== 'undefined') {
+      let languages = navigator.languages || [navigator.language || fallback]
 
       for (let language of languages) {
-        if (opts.available.includes(language)) {
-          store.set(language)
-          return
+        let parts = language.split('-')
+        while (parts.length > 0) {
+          let locale = parts.join('-')
+          if (opts.available.includes(locale)) {
+            store.set(locale)
+            return
+          }
+          parts.pop()
         }
       }
     }

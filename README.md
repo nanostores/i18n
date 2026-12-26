@@ -19,6 +19,7 @@ Uses [Nano Stores] state manager and [JS Internationalization API].
 // components/post.jsx
 import { params, count } from '@nanostores/i18n' // You can use own functions
 import { useStore } from '@nanostores/react'
+
 import { i18n, format } from '../stores/i18n.js'
 
 export const messages = i18n('post', {
@@ -129,6 +130,9 @@ of available translations of your application. If store will not find common
 locale, it will use fallback locale (`en`, but can be changed
 by `fallback` option).
 
+If there is no translation for a regional locale, the store will try
+the language without region. For instance, `ru-RU` will use `ru`.
+
 ```js
 import { localeFrom, browser } from '@nanostores/i18n'
 
@@ -160,6 +164,7 @@ Or you can take user’s locale from URL router:
 
 ```ts
 import { computed } from 'nanostores'
+
 import { router } from './router.js'
 
 const LOCALES = ['en', 'fr', 'ru'] as const
@@ -178,6 +183,7 @@ You can use locale as any Nano Store:
 
 ```jsx
 import { useStore } from '@nanostores/react'
+
 import { locale } from '../stores/i18n.js'
 
 // Pure JS example
@@ -217,6 +223,7 @@ This store will have `time()`, `number()` and `relativeTime()` functions.
 
 ```js
 import { useStore } from '@nanostores/react'
+
 import { format } from '../stores/i18n.js'
 
 export const Date = date => {
@@ -307,8 +314,9 @@ additional nesting, since they are count as an translation.
 `params()` translation transform replaces parameters in translation string.
 
 ```js
-import { useStore } from '@nanostores/react'
 import { params } from '@nanostores/i18n'
+import { useStore } from '@nanostores/react'
+
 import { i18n } from '../stores/i18n.js'
 
 export const messages = i18n('hi', {
@@ -329,6 +337,7 @@ And you can also use the [`count()`](https://github.com/nanostores/i18n#pluraliz
 
 ```ts
 import { count, params } from '@nanostores/i18n'
+
 import { i18n } from '../stores/i18n'
 
 export const messages = i18n('pagination', {
@@ -355,8 +364,9 @@ Compare `1 robot`/`2 robots` in English with
 We hide this complexity with `count()` translation transform:
 
 ```js
-import { useStore } from '@nanostores/react'
 import { count } from '@nanostores/i18n'
+import { useStore } from '@nanostores/react'
+
 import { i18n } from '../stores/i18n.js'
 
 export const messages = i18n('robots', {
@@ -566,6 +576,7 @@ will be loaded before you use them.
 ```jsx
 // components/post.jsx
 import { loadTranslations } from '@nanostores/i18n'
+
 import { i18n } from '../stores/i18n.js'
 
 export const messages = i18n('post', {

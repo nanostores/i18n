@@ -15,6 +15,9 @@ type AutodetectOpts<Locales extends readonly string[]> =
  * A store which can be used in {@link localeAtom} to autodetects user’s locale
  * from `Accept-Languages` header of the browser.
  *
+ * If regional locale is not available, language without region will be used
+ * (for instance, `ru` for `ru-RU`).
+ *
  * ```js
  * import { browser, localeFrom } from '@nanostores/i18n'
  *
