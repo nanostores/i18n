@@ -2,6 +2,13 @@
 
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## 2.0.0
+
+- Added `ru-RU` to `ru` fallback to `browser()`.
+- Fixed `browser()` using server’s locale during SSR.
+- Removed Node.js 20 support.
+- Removed locale detection in Web Workers from `browser()`.
+
 ## 1.3.4
 
 - Fixed `$` and `{param}` in `params()` values (by @trackoor).
