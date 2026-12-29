@@ -49,7 +49,7 @@
     "nanodelay": "^2.0.2",
     "nanospy": "^2.0.2",
     "nanostores": "^1.5.5",
-    "oxlint": "^1.99.0",
+    "oxlint": "^1.100.0",
     "oxlint-tsgolint": "^7.1.2000",
     "size-limit": "^14.3.0",
     "typescript": "^7.1.2",
