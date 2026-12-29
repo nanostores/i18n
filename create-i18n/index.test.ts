@@ -1,10 +1,16 @@
 import { delay } from 'nanodelay'
 import { restoreAll, spyOn } from 'nanospy'
 import { atom, STORE_UNMOUNT_DELAY, type StoreValue } from 'nanostores'
-import { deepStrictEqual, equal, match } from 'node:assert'
+import { deepStrictEqual, equal, match, rejects } from 'node:assert'
 import { afterEach, test } from 'node:test'
 
-import { type ComponentsJSON, count, createI18n, params } from '../index.js'
+import {
+  type ComponentsJSON,
+  count,
+  createI18n,
+  eachMessage,
+  params
+} from '../index.js'
 
 let getCalls: string[] = []
 let resolveGet: (translations: ComponentsJSON) => void = () => {}
@@ -265,4 +271,56 @@ test('cache is used on first use', () => {
   })
   let gamesWithCache = i18n('games', { title: 'Games' })
   equal(gamesWithCache.value?.title, 'Игры')
+})
+
+test('loads all components before locale change', async () => {
+  let locale = atom<'en' | 'ru'>('en')
+  let requested: string[][] = []
+  let i18n = createI18n(locale, {
+    get(code, components) {
+      requested.push([code, ...components])
+      return Promise.resolve<ComponentsJSON[]>([
+        { games: { title: 'Игры' } },
+        { users: { title: 'Люди' } }
+      ])
+    },
+    preprocessors: [eachMessage(str => str + '!')]
+  })
+  let games = i18n('games', { title: 'Games' })
+  let users = i18n('users', { title: 'Users' })
+  let posts = i18n('posts', { title: 'Posts' })
+
+  await i18n.load('ru')
+  deepStrictEqual(requested, [['ru', 'games', 'users', 'posts']])
+  equal(locale.get(), 'en')
+  equal(games.get().title, 'Games!')
+
+  locale.set('ru')
+  equal(i18n.loading.get(), false)
+  equal(games.get().title, 'Игры!')
+  equal(users.get().title, 'Люди!')
+  equal(posts.get().title, 'Posts!')
+
+  await i18n.load('ru')
+  await i18n.load('en')
+  equal(requested.length, 1)
+
+  i18n('late', { title: 'Late' })
+  await i18n.load('ru')
+  deepStrictEqual(requested[1], ['ru', 'late'])
+})
+
+test('allows to load translations again after error', async () => {
+  let locale = atom<'en' | 'ru'>('en')
+  let answer: Promise<ComponentsJSON> = Promise.reject(new Error('Offline'))
+  let i18n = createI18n(locale, { get: () => answer })
+  let games = i18n('games', { title: 'Games' })
+
+  await rejects(i18n.load('ru'), /Offline/)
+  equal(games.get().title, 'Games')
+
+  answer = Promise.resolve({ games: { title: 'Игры' } })
+  await i18n.load('ru')
+  locale.set('ru')
+  equal(games.get().title, 'Игры')
 })

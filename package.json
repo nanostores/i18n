@@ -1,7 +1,7 @@
 {
   "name": "@nanostores/i18n",
   "version": "2.0.0",
-  "description": "A tiny (≈600 bytes) i18n library for React/Preact/Vue/Svelte",
+  "description": "A tiny (≈700 bytes) i18n library for React/Preact/Vue/Svelte",
   "keywords": [
     "i18n",
     "internationalization",
@@ -62,12 +62,12 @@
     {
       "name": "Minimum",
       "import": "{ localeFrom, createI18n }",
-      "limit": "683 B"
+      "limit": "712 B"
     },
     {
       "name": "Maximum",
       "import": "{ localeFrom, browser, createI18n, params, count, formatter, createProcessor }",
-      "limit": "1121 B"
+      "limit": "1147 B"
     }
   ],
   "engines": {

@@ -1,5 +1,9 @@
 import { atom, onMount } from 'nanostores'
 
+function getPrefix(name) {
+  return name.split('/')[0]
+}
+
 export function createI18n(locale, opts) {
   let baseLocale = opts.baseLocale || 'en'
   let processors = opts.processors || []
@@ -8,39 +12,35 @@ export function createI18n(locale, opts) {
   let requested = new Set()
   let rerenders = new Set()
 
+  function preprocess(translations) {
+    return preprocessors.reduce((prev, i) => i(prev), translations)
+  }
+
+  function save(code, response, missing) {
+    let translations = preprocess(Object.assign({}, ...[response].flat()))
+    define.cache[code] = { ...missing, ...define.cache[code], ...translations }
+    return translations
+  }
+
+  function rerender(code) {
+    rerenders.forEach(cb => cb(code))
+    define.loading.set(false)
+  }
+
   async function getTranslation(code, components) {
-    let newComponents = []
-    let newPrefixes = []
-    for (let name of components) {
-      let prefix = name.split('/')[0]
-      if (!requested.has(prefix)) {
-        newComponents.push(name)
-        newPrefixes.push(prefix)
-      }
-    }
-    if (newComponents.length === 0) return
+    let newComponents = components.filter(
+      name => !requested.has(getPrefix(name))
+    )
+    if (!newComponents.length) return
     define.loading.set(true)
 
-    for (let prefix of newPrefixes) requested.add(prefix)
-    let translations = await opts.get(code, newComponents)
-    if (Array.isArray(translations)) {
-      translations = translations.reduce((obj, item) =>
-        Object.assign(obj, item)
-      )
-    }
-    for (let i of preprocessors) {
-      translations = i(translations)
-    }
-    define.cache[code] = { ...define.cache[code], ...translations }
-    for (let name in translations) {
-      let prefix = name.split('/')[0]
-      requested.delete(prefix)
+    for (let name of newComponents) requested.add(getPrefix(name))
+    let response = await opts.get(code, newComponents)
+    for (let name in save(code, response)) {
+      requested.delete(getPrefix(name))
     }
 
-    if (code === locale.get() && requested.size === 0) {
-      rerenders.forEach(rerender => rerender(code))
-      define.loading.set(false)
-    }
+    if (code === locale.get() && !requested.size) rerender(code)
   }
 
   /* @__NO_SIDE_EFFECTS__ */
@@ -55,9 +55,7 @@ export function createI18n(locale, opts) {
         baseTranslation[i] = base[i]
       }
     }
-    for (let i of preprocessors) {
-      baseTranslation = i(baseTranslation)
-    }
+    baseTranslation = preprocess(baseTranslation)
 
     let t = atom()
     t.i18n = define
@@ -98,19 +96,12 @@ export function createI18n(locale, opts) {
       t.set(translations)
     }
 
-    if (locale.get() !== baseLocale && define.cache[locale.get()]) {
-      setTranslation(locale.get())
-    } else {
-      setTranslation(baseLocale)
-    }
+    setTranslation(define.cache[locale.get()] ? locale.get() : baseLocale)
 
     onMount(t, () => {
       mounted.push(componentName)
       let code = locale.get()
-      let isCached =
-        code === baseLocale ||
-        (define.cache[code] && define.cache[code][componentName])
-      if (isCached) {
+      if (define.cache[code]?.[componentName]) {
         setTranslation(code)
       } else {
         getTranslation(code, [componentName])
@@ -135,16 +126,24 @@ export function createI18n(locale, opts) {
   }
   define.loading = atom(false)
 
+  define.load = async code => {
+    let missing = {}
+    for (let name in define.cache[baseLocale]) {
+      if (!define.cache[code]?.[name]) missing[name] = {}
+    }
+    let components = Object.keys(missing)
+    if (components.length) {
+      save(code, await opts.get(code, components), missing)
+    }
+  }
+
   locale.subscribe(code => {
     requested.clear()
-    let nonCached = define.cache[code]
-      ? mounted.filter(component => !define.cache[code][component])
-      : mounted
+    let nonCached = mounted.filter(name => !define.cache[code]?.[name])
     if (nonCached.length) {
       getTranslation(code, nonCached)
     } else {
-      rerenders.forEach(rerender => rerender(code))
-      define.loading.set(false)
+      rerender(code)
     }
   })
 

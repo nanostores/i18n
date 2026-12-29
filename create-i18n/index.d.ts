@@ -42,7 +42,18 @@ export type Messages<Body extends Translations = Translations> =
 
 export interface I18n<Locale extends string = string> {
   cache: Record<Locale, Translations>
-  loading: ReadableAtom<boolean>;
+  loading: ReadableAtom<boolean>
+
+  /**
+   * Load translations of all defined components to the cache.
+   * It does not change the locale.
+   *
+   * ```js
+   * await i18n.load('ru')
+   * locale.set('ru')
+   * ```
+   */
+  load(code: Locale): Promise<void>
 
   <Body extends Translations>(
     componentName: string,

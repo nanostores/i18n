@@ -539,6 +539,20 @@ translations for them partial.
 
 7.  Fetch will be called for all new rendered component with unique name. To prevent this we might want to give them same prefixes.
 
+### Loading in Advance
+
+By default, component shows base translation until its translation is loaded.
+Use `i18n.load()` to load translations of all defined components
+before changing the locale or before the first render:
+
+```ts
+await i18n.load('ru')
+locale.set('ru')
+```
+
+It uses the same `get` function and does not send a request
+if all translations are already in the cache.
+
 ### Server-Side Rendering
 
 For SSR you may want to use own `locale` store and set `cache` options
