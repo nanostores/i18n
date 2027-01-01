@@ -62,12 +62,12 @@
     {
       "name": "Minimum",
       "import": "{ localeFrom, createI18n }",
-      "limit": "712 B"
+      "limit": "719 B"
     },
     {
       "name": "Maximum",
       "import": "{ localeFrom, browser, createI18n, params, count, formatter, createProcessor }",
-      "limit": "1147 B"
+      "limit": "1160 B"
     }
   ],
   "engines": {

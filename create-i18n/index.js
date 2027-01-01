@@ -96,7 +96,12 @@ export function createI18n(locale, opts) {
       t.set(translations)
     }
 
-    setTranslation(define.cache[locale.get()] ? locale.get() : baseLocale)
+    function setCurrentTranslation() {
+      let code = locale.get()
+      setTranslation(define.cache[code]?.[componentName] ? code : baseLocale)
+    }
+
+    setCurrentTranslation()
 
     onMount(t, () => {
       mounted.push(componentName)
@@ -106,15 +111,12 @@ export function createI18n(locale, opts) {
       } else {
         getTranslation(code, [componentName])
       }
-      for (let i in processors) {
-        processors[i].from.listen(() => {
-          setTranslation(code)
-        })
-      }
+      let unbinds = processors.map(i => i.from.listen(setCurrentTranslation))
       rerenders.add(setTranslation)
       return () => {
         mounted = mounted.filter(i => i !== componentName)
         rerenders.delete(setTranslation)
+        for (let i of unbinds) i()
       }
     })
     return t
