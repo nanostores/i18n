@@ -2,6 +2,10 @@
 
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## 2.1.1
+
+- Fixed processor using old locale (by @ZhenyangZent).
+
 ## 2.1.0
 
 - Added `I18n#load` method to preload messages.
